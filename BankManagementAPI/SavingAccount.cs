@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Security.Principal;
 using System.Text;
 
 namespace BankManagementAPI
@@ -20,11 +21,16 @@ namespace BankManagementAPI
             this.InterestRate = interestRatePercentage;
         }
 
-        private void AccountNotFound()
+        public SavingAccount() : base()
         {
-            Console.WriteLine("----------------------------------");
+            
+        }
+
+        public void AccountNotFound()
+        {
+            Console.WriteLine("\n----------------------------------");
             Console.WriteLine("----- Account Does not Exist -----");
-            Console.WriteLine("----------------------------------");
+            Console.WriteLine("----------------------------------\n");
         }
 
         public override int Depostit(int accountNumber, double depositAmount, string referenceNote = "")
@@ -34,9 +40,9 @@ namespace BankManagementAPI
 
                 if (depositAmount < 1)
                 {
-                    Console.WriteLine("----------------------------------");
+                    Console.WriteLine("\n----------------------------------");
                     Console.WriteLine("----- Can not diposit amount -----");
-                    Console.WriteLine("----------------------------------");
+                    Console.WriteLine("----------------------------------\n");
 
                     return 0;
                 }
@@ -50,18 +56,27 @@ namespace BankManagementAPI
                 account.ReferenceNote = referenceNote;
                 BankDB.BankRepository[accountIndex] = account;
 
+                var record = new AccountDataFormat
+                {
+                    AccountName = account.AccountName,
+                    AccountNumber = account.AccountNumber,
+                    Balance = account.Balance,
+                    ReferenceNote = account.ReferenceNote,
+                    AccountType = account.AccountType
+                };
+                TransactionHistoryDB.TransactionHistoryRepository.Add(record);
                 return 1;
             }
             catch (Exception ex)
             {
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("\n-----------------------------------");
                 Console.WriteLine(ex.Message);
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("-----------------------------------\n");
                 return 0;
             }
         }
 
-        public override int WithDraw(int accountNumber, double withdrawAmount)
+        public override int WithDraw(int accountNumber, double withdrawAmount, string referenceNote = "")
         {
             try
             {
@@ -73,23 +88,34 @@ namespace BankManagementAPI
 
                 if ((account.Balance - withdrawAmount) < 0)
                 {
-                    Console.WriteLine("-----------------------------------");
+                    Console.WriteLine("\n-----------------------------------");
                     Console.WriteLine("----- Can not withdraw amount -----");
-                    Console.WriteLine("-----------------------------------");
+                    Console.WriteLine("-----------------------------------\n");
 
                     return 0;
                 }
 
                 account.Balance -= withdrawAmount;
+                account.ReferenceNote = referenceNote;
                 BankDB.BankRepository[accountIndex] = account;
+
+                var record = new AccountDataFormat
+                {
+                    AccountName = account.AccountName,
+                    AccountNumber = account.AccountNumber,
+                    Balance = account.Balance,
+                    ReferenceNote = account.ReferenceNote,
+                    AccountType = account.AccountType
+                };
+                TransactionHistoryDB.TransactionHistoryRepository.Add(record);
 
                 return 1;
             }
             catch (Exception ex)
             {
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("\n-----------------------------------");
                 Console.WriteLine(ex.Message);
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("-----------------------------------\n");
                 return 0;
             }
         }
@@ -117,9 +143,9 @@ namespace BankManagementAPI
             }
             catch (Exception ex)
             {
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("\n-----------------------------------");
                 Console.WriteLine(ex.Message);
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("-----------------------------------\n");
 
                 return 0;
             }
@@ -132,7 +158,7 @@ namespace BankManagementAPI
             return deductionAmount;
         }
 
-        public int TransferFunds(int senderAccountNumber, int receiverAccountNumber, double fundTransferAmount)
+        public int TransferFunds(int senderAccountNumber, int receiverAccountNumber, double fundTransferAmount, string referenceNote = "")
         {
             try
             {
@@ -150,9 +176,9 @@ namespace BankManagementAPI
                 if(senderAccountBalance < fundTransferAmount)
                 {
 
-                    Console.WriteLine("-------------------------------------");
+                    Console.WriteLine("\n-------------------------------------");
                     Console.WriteLine("----- Insuficient bank balance -----");
-                    Console.WriteLine("-------------------------------------");
+                    Console.WriteLine("-------------------------------------\n");
 
                     return 0;
                 }
@@ -160,7 +186,18 @@ namespace BankManagementAPI
                 double deductionAmount = this.CalculateInterest(fundTransferAmount, InterestRate);
                 var finalFundTransfer = fundTransferAmount - deductionAmount;
                 senderAccount.Balance -= finalFundTransfer;
+                senderAccount.ReferenceNote = referenceNote;
                 BankDB.BankRepository[senderAccountIndex] = senderAccount;
+
+                var record = new AccountDataFormat
+                {
+                    AccountName = senderAccount.AccountName,
+                    AccountNumber = senderAccount.AccountNumber,
+                    Balance = senderAccount.Balance,
+                    ReferenceNote = senderAccount.ReferenceNote,
+                    AccountType = senderAccount.AccountType
+                };
+                TransactionHistoryDB.TransactionHistoryRepository.Add(record);
 
                 //var finalFundTransfer = this.CalculateInterest(fundTransferAmount, InterestRate);
                 //senderAccount.Balance -= finalFundTransfer;
@@ -168,7 +205,18 @@ namespace BankManagementAPI
 
                 var receiverAccount = BankDB.BankRepository[receiverAccountIndex];
                 receiverAccount.Balance += finalFundTransfer;
+                receiverAccount.ReferenceNote = referenceNote;
                 BankDB.BankRepository[receiverAccountIndex] = receiverAccount;
+
+                record = new AccountDataFormat
+                {
+                    AccountName = receiverAccount.AccountName,
+                    AccountNumber = receiverAccount.AccountNumber,
+                    Balance = receiverAccount.Balance,
+                    ReferenceNote = receiverAccount.ReferenceNote,
+                    AccountType = receiverAccount.AccountType
+                };
+                TransactionHistoryDB.TransactionHistoryRepository.Add(record);
 
                 PrintTransactionReceipt(senderAccountNumber, receiverAccountNumber, finalFundTransfer, deductionAmount);
 
@@ -176,9 +224,9 @@ namespace BankManagementAPI
             }
             catch (Exception ex)
             {
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("\n-----------------------------------");
                 Console.WriteLine(ex.Message);
-                Console.WriteLine("-----------------------------------");
+                Console.WriteLine("-----------------------------------\n");
                 return 0;
             }
         }

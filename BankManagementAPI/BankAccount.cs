@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Security.Principal;
 using System.Text;
 
 namespace BankManagementAPI
@@ -46,9 +47,6 @@ namespace BankManagementAPI
             set { _referenceNote = value; }
         }
 
-
-
-
         protected BankAccount(int accNo, string accName, double balance, string acc_type, string referenceNote)
         {
             this.AccountNumber = accNo;
@@ -58,6 +56,11 @@ namespace BankManagementAPI
             this.ReferenceNote = referenceNote;
 
             CreateAccount();
+        }
+
+        protected BankAccount()
+        {
+            
         }
 
         private void CreateAccount()
@@ -72,10 +75,19 @@ namespace BankManagementAPI
             };
 
             BankDB.BankRepository.Add(acc);
+            var record = new AccountDataFormat
+            {
+                AccountName = acc.AccountName,
+                AccountNumber = acc.AccountNumber,
+                Balance = acc.Balance,
+                ReferenceNote = acc.ReferenceNote,
+                AccountType = acc.AccountType
+            };
+            TransactionHistoryDB.TransactionHistoryRepository.Add(record);
         }
 
         public abstract int Depostit(int accountNumber, double depositAmount, string referenceNote = "");
-        public abstract int WithDraw(int accountName, double withdrawAmount);
+        public abstract int WithDraw(int accountName, double withdrawAmount, string referenceNote = "");
         public abstract int GetAccountDetails(int accountName);
 
         protected abstract double CalculateInterest(double fundTransferAmount, double DeductionTypeRate);

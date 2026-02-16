@@ -6,7 +6,7 @@ namespace BankManagementAPI
 {
     interface ITransaction
     {
-        public int TransferFunds(int senderAccountNumber, int receiverAccountNumber, double fundTransferAmount);
+        public int TransferFunds(int senderAccountNumber, int receiverAccountNumber, double fundTransferAmount, string referenceNote);
         public void PrintTransactionReceipt(int senderAccountNumber, int receiverAccountNumber, double fundTransferAmount, double deductionAmount);
     }
 }
